@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../constants.dart';
 import 'custom_text.dart';
 
@@ -17,6 +18,8 @@ class NewsFeedCard extends StatelessWidget {
     required this.text,
     required this.likes,
     required this.onLike,
+    this.comments = 0,
+    this.shares = 0,
     this.liked = false,
     this.avatarAsset,
     this.imageAsset,
@@ -26,6 +29,8 @@ class NewsFeedCard extends StatelessWidget {
   final String date;
   final String text;
   final int likes;
+  final int comments;
+  final int shares;
   final bool liked;
   final String? avatarAsset;
   final String? imageAsset;
@@ -49,8 +54,9 @@ class NewsFeedCard extends StatelessWidget {
                 CircleAvatar(
                   radius: 20.r,
                   backgroundColor: AppColors.lightGrey,
-                  backgroundImage:
-                      avatarAsset != null ? AssetImage(avatarAsset!) : null,
+                  backgroundImage: avatarAsset != null
+                      ? AssetImage(avatarAsset!)
+                      : null,
                   child: avatarAsset == null
                       ? const Icon(Icons.person, color: AppColors.grey)
                       : null,
@@ -59,15 +65,8 @@ class NewsFeedCard extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CustomText(
-                      text: authorName,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    CustomText(
-                      text: date,
-                      fontSize: 13,
-                      color: AppColors.grey,
-                    ),
+                    CustomText(text: authorName, fontWeight: FontWeight.bold),
+                    CustomText(text: date, fontSize: 13, color: AppColors.grey),
                   ],
                 ),
                 const Spacer(),
@@ -93,8 +92,8 @@ class NewsFeedCard extends StatelessWidget {
                 SizedBox(width: 4.w),
                 CustomText(text: '$likes'),
                 const Spacer(),
-                const CustomText(
-                  text: '42 Comments   5 Shares',
+                CustomText(
+                  text: '$comments Comments   $shares Shares',
                   fontSize: 13,
                   color: AppColors.grey,
                 ),
@@ -165,10 +164,7 @@ class PostImage extends StatelessWidget {
             height: 200.h,
             color: AppColors.lightGrey,
             alignment: Alignment.center,
-            child: const CustomText(
-              text: 'Post image',
-              color: AppColors.grey,
-            ),
+            child: const CustomText(text: 'Post image', color: AppColors.grey),
           );
         },
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+const String appName = 'N-wordbook'; // TODO: change this to your own app name
 // Values used in many places: colors for the app.
 // Change these values to fit your own app.
 

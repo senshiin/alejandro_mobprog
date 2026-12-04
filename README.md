@@ -1,37 +1,20 @@
-# Lab 1A Boilerplate: File Structuring | Design Pattern
+# alejandro_mobprog
 
-Starter code for Laboratory Activity 1A. Copy these files into your
-Flutter project (folder `surname_mobprog`), replacing `surname` with
-your own surname.
+Lab Activity 1A: File Structuring | Design Pattern
 
-## Files
+A Flutter app that looks like a Facebook feed. The app bar says "facebook"
+in blue, the bottom navigation bar has Home and Notifications, and the feed
+has two posts: mine and a classmate's.
 
-- `pubspec.yaml` - project name, flutter_screenutil 5.9.3, provider 6.1.5.
-- `lib/main.dart` - app entry: ScreenUtilInit (360x690), MaterialApp,
-  routes `/home` and `/newsfeed`.
-- `lib/constants.dart` - colors used in many places (Facebook blue).
-- `lib/screens/home_screen.dart` - "facebook" app bar, bottom navigation
-  (Home, Notifications).
-- `lib/screens/newsfeed_screen.dart` - the list of two posts, and the
-  `Post` model.
-- `lib/widgets/custom_text.dart` - reusable text widget (DRY).
-- `lib/widgets/newsfeed_card.dart` - one post card: avatar, name, date,
-  post text, optional image, like/comment/share, "Write a comment...".
+## Project structure
 
-## Your TODOs
-
-1. In `pubspec.yaml`, replace `surname` with your own surname.
-2. In `newsfeed_screen.dart`, Post 1 is YOUR post: replace 'Your Name'
-   with your own name and write your own post text. Post 2 is by a
-   CLASSMATE you pick: replace "Classmate's Name" with their name.
-3. An image file named `post_image.png` is already in `assets/images/`
-   (a placeholder). Replace it with your own image, or change the
-   `imageAsset` path to your own image. If the file is missing, the card
-   shows a grey placeholder instead of crashing.
-   Fonts are optional: the font lines in `pubspec.yaml` are commented out.
-   Add your font files to `assets/fonts/` and uncomment them to use them.
-4. Do the three enhancements (image widget, avatar, widget-based
-   like/comment buttons). Each one is marked with a TODO in the code.
+```
+lib/
+|-- screens/   home_screen.dart, newsfeed_screen.dart
+|-- widgets/   custom_text.dart, newsfeed_card.dart
+|-- constants.dart
+|-- main.dart
+```
 
 ## Run it
 
@@ -40,8 +23,63 @@ flutter pub get
 flutter run
 ```
 
-## Submit
+## Lab Activity 1: discussion
 
-Follow the Requirements for Submission in the activity file: the
-discussion answer in README.md, screenshots before and after the
-enhancement, and the link to your GitHub project repository.
+**Discussion question:** Discuss how you integrate the Image to the
+newsfeed_card.dart and make it dynamic whether it has image or not.
+
+**Answer:**
+I added an optional image path to the post data. In `newsfeed_screen.dart`
+the `Post` model has a nullable field, `String? imageAsset`. A post with an
+image (the classmate's post) gives it a path such as
+`assets/images/post_image.png`. A post without an image (my post) leaves it
+as `null`. The screen passes this value to `NewsFeedCard`, which also
+declares it as nullable (`final String? imageAsset;`).
+
+Inside `newsfeed_card.dart`, I moved the image area into its own widget,
+`PostImage`, which uses the `Image.asset` widget with `width: double.infinity`,
+a fixed height, and `BoxFit.cover` so the picture fills the card. It is
+wrapped in `ClipRRect` for rounded corners.
+
+To make it dynamic, the card uses a collection `if` in the Column's children:
+
+```dart
+if (imageAsset != null) PostImage(imageAsset: imageAsset!),
+```
+
+When `imageAsset` is not `null`, the `PostImage` widget is built and the image
+is displayed. When it is `null`, nothing is added to the Column, so the card
+simply has no image area and the layout closes up with no empty space. The
+`PostImage` widget also has an `errorBuilder`, so if the file path is wrong or
+the file is missing, a grey "Post image" placeholder is shown instead of the
+app crashing. The image folder is declared under `assets:` in `pubspec.yaml`
+so Flutter can load it.
+
+The other enhancements:
+- **Avatar:** a `CircleAvatar` with `backgroundImage: AssetImage(...)`, falling
+  back to a person icon when no avatar is given.
+- **Like / Comment / Share:** a reusable, widget-based `ActionButton`
+  (an `InkWell` with an icon and label). Like turns blue when tapped.
+
+## Git
+
+```
+git checkout -b lab_act1
+git add .
+git commit -m "lab_act1"
+git push
+```
+
+## Lab Activity 2: discussion
+
+**How I managed the posts and notifications efficiently:**
+I stored the data in lists and built the screens from them instead of writing each widget by hand. The newsfeed uses a `List<Post>` with 10 posts, and each `Post` has its own author, date, text, likes, comments, shares and an optional image (`String? imageAsset`). The notifications use a `List<NotificationData>` with 20 items and a `ListView.separated` that builds one `Notification` widget per item, with a `Divider` between rows. This keeps the code short, and adding another post or notification is only one more entry in a list. A `ListView` also builds rows only as they scroll into view, so it stays fast and scrolls without overflowing, unlike a `Column`.
+
+**Enhancements and challenges:**
+- **Enhancement 1 (dynamic posts):** I added comments and shares to the `Post` model and passed them to `NewsFeedCard`, so every post has its own values and date. The image shows only when `imageAsset` is not null.
+- **Enhancement 2 (dynamic AppBar title):** I made a `_titles` list and used `_titles[_selectedIndex]`, so the title changes with the selected tab.
+- **Enhancement 3 (more bottom items):** I added Friends and Menu. Challenge: with more than three items the labels disappeared, so I set `type: BottomNavigationBarType.fixed`.
+- **Enhancement 4 (app name):** I stored the name in one constant, `appName`, in `constants.dart`, and used it in `main.dart` and the AppBar.
+- **Enhancement 5 (colors):** I changed the values in `AppColors` and kept the same names, so no screen needed to change.
+- **Challenge with the Notification widget:** Flutter already has a class named `Notification`, so I imported my widget with an alias (`as notif`) to avoid the name clash.
+- **Challenge with overflow:** A `Column` with 20 notifications overflows the screen, so I replaced it with a `ListView`.
