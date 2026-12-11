@@ -83,3 +83,28 @@ I stored the data in lists and built the screens from them instead of writing ea
 - **Enhancement 5 (colors):** I changed the values in `AppColors` and kept the same names, so no screen needed to change.
 - **Challenge with the Notification widget:** Flutter already has a class named `Notification`, so I imported my widget with an alias (`as notif`) to avoid the name clash.
 - **Challenge with overflow:** A `Column` with 20 notifications overflows the screen, so I replaced it with a `ListView`.
+
+## Lab Activity 3: discussion
+
+**How did you integrate the widgets to another screen?**
+I created `ProfileScreen` as a separate screen and added it to the `_pages`
+list and the BottomNavigationBar of `home_screen.dart`, so it opens like the
+Home and Notifications tabs. Inside the Profile screen I reused my own widgets:
+`CustomButton` (Follow/Message), `CustomText` (all texts), `PostCard` (renamed
+from newsfeed_card) for the wall posts using the same `Post` model, and
+`CustomInformation` (renamed from notification) for the About tab. The Photos
+tab uses `GridView.count` with 2 columns.
+
+**What challenges did you encounter and how did you address them?**
+1. Class name clash: my `Notification` class conflicted with Flutter's built-in
+   `Notification`, so it needed an import prefix. Renaming it to
+   `CustomInformation` fixed this.
+2. Images came from assets, network links, or were empty. I made one helper,
+   `smartImage()`, in `constants.dart` that checks the value and shows a
+   fallback when it is empty or fails to load, and used it in the post card,
+   the info widget, and the photo grid.
+3. A TabBarView inside a scroll view caused height problems. I used a
+   TabController and showed the selected tab's content below the TabBar, with
+   the GridView set to `shrinkWrap: true` and `NeverScrollableScrollPhysics`.
+4. Renaming files broke imports. I renamed in VS Code so imports updated, then
+   fixed the remaining ones by hand.
