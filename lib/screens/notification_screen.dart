@@ -1,18 +1,20 @@
-import '../widgets/notification.dart' as notif;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../widgets/custom_info.dart';
 
 class NotificationData {
   const NotificationData({
     required this.name,
     required this.post,
     required this.description,
+    this.imageUrl,
   });
 
   final String name;
   final String post;
   final String description;
+  final String? imageUrl; // asset path, https link, or empty
 }
 
 class NotificationScreen extends StatefulWidget {
@@ -28,16 +30,19 @@ class _NotificationScreenState extends State<NotificationScreen> {
       name: 'Nessy Mae',
       post: 'Photo',
       description: 'Merry Christmas pOoOo~',
+      imageUrl: 'assets/images/nessy.jpg', // asset image
     ),
     NotificationData(
       name: 'Ethan',
       post: 'Status',
       description: 'Finished my project!',
+      imageUrl: 'https://picsum.photos/id/1025/200/200', // network image
     ),
     NotificationData(
       name: 'Miffy',
       post: 'Photo',
       description: 'My new bunny plush',
+      imageUrl: '', // empty -> fallback person icon
     ),
     NotificationData(
       name: 'Sam Cruz',
@@ -136,10 +141,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
         separatorBuilder: (context, index) => const Divider(),
         itemBuilder: (context, index) {
           final item = _notifications[index];
-          return notif.Notification(
+          return CustomInformation(
             name: item.name,
-            post: item.post,
+            post: 'Posted: ${item.post}',
             description: item.description,
+            imageUrl: item.imageUrl,
+            showMore: true,
           );
         },
       ),

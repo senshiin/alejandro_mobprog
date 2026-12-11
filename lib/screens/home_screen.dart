@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import 'newsfeed_screen.dart';
 import 'notification_screen.dart';
+import 'profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,7 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
     NewsFeedScreen(),
     Center(child: Text('Friends')),
     NotificationScreen(),
-    Center(child: Text('Menu')),
+    ProfileScreen(),
   ];
 
   // The AppBar title changes with the selected tab.
@@ -27,7 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
     appName,
     'Friends',
     'Notifications',
-    'Menu',
+    profileName,
   ];
 
   void _onItemTapped(int index) {
@@ -59,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.notifications),
             label: 'Notifications',
           ),
-          BottomNavigationBarItem(icon: Icon(Icons.menu), label: 'Menu'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],
         currentIndex: _selectedIndex,
         selectedItemColor: AppColors.facebookBlue,

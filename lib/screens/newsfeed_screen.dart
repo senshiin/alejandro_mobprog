@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/newsfeed_card.dart';
+import '../widgets/post_card.dart';
 
 // The newsfeed: a list of two posts.
 // Post 1 is MY post (no image). Post 2 is by a CLASSMATE (with image).
@@ -38,17 +38,17 @@ class NewsFeedScreen extends StatefulWidget {
 class _NewsFeedScreenState extends State<NewsFeedScreen> {
   final List<Post> _posts = [
     Post(
-      authorName: 'Alex Sen', // TODO: replace with your own name
+      authorName: 'Alex Alejandro',
       date: 'October 11',
-      text: 'INC po ako wag nyo ako babatiin mxas', // TODO: or write your own post text
+      text: 'bakit ayaw nyo ako kalaruin sa roblox hays',
       likes: 100,
-      avatarAsset: 'assets/images/ethan.jpg', // TODO: your own photo
+      avatarAsset: 'assets/images/alexalex.jpg',
       imageAsset: null,
       comments: 56,
       shares: 11,
     ),
     Post(
-      authorName: "Nessy Mae", // TODO: replace with classmate's name
+      authorName: "Nessy Mae", //
       date: 'December 2',
       text: 'Merry Christmas pOoOo~',
       likes: 200,
@@ -84,7 +84,7 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
       likes: 40,
       comments: 5,
       shares: 0,
-      imageAsset: null,
+      imageAsset: 'https://picsum.photos/id/237/600/400',
     ),
     Post(
       authorName: 'Lia Reyes',
@@ -121,6 +121,7 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
       comments: 22,
       shares: 0,
       imageAsset: null,
+      avatarAsset: '',
     ),
     Post(
       authorName: 'Ana Lopez',
@@ -148,7 +149,7 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
       itemCount: _posts.length,
       itemBuilder: (context, index) {
         final post = _posts[index];
-        return NewsFeedCard(
+        return PostCard(
           authorName: post.authorName,
           date: post.date,
           text: post.text,

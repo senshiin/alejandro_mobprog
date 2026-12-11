@@ -4,14 +4,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import 'custom_text.dart';
 
-// One post in the newsfeed: avatar, name, date, post text,
-// an optional image, and the like, comment, and share row.
-// Enhancement 1: the image area is its own widget (PostImage, uses Image).
-// Enhancement 2: the avatar is a CircleAvatar with a profile image.
-// Enhancement 3: Like, Comment, and Share are widget-based buttons.
+// One post: avatar, name, date, text, optional image, and like/comment/share.
+// avatarAsset and imageAsset accept an asset path OR an https link.
+// Empty/null avatar -> person icon. Empty/null image -> no image shown.
 
-class NewsFeedCard extends StatelessWidget {
-  const NewsFeedCard({
+class PostCard extends StatelessWidget {
+  const PostCard({
     super.key,
     required this.authorName,
     required this.date,
@@ -38,6 +36,8 @@ class NewsFeedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasImage = imageAsset != null && imageAsset!.trim().isNotEmpty;
+
     return Card(
       margin: EdgeInsets.symmetric(vertical: 8.h, horizontal: 8.w),
       color: AppColors.white,
@@ -49,17 +49,19 @@ class NewsFeedCard extends StatelessWidget {
             // Avatar, name, and date.
             Row(
               children: [
-                // Enhancement 2: profile image in a CircleAvatar.
-                // Falls back to the person icon if there is no image.
-                CircleAvatar(
-                  radius: 20.r,
-                  backgroundColor: AppColors.lightGrey,
-                  backgroundImage: avatarAsset != null
-                      ? AssetImage(avatarAsset!)
-                      : null,
-                  child: avatarAsset == null
-                      ? const Icon(Icons.person, color: AppColors.grey)
-                      : null,
+                ClipOval(
+                  child: smartImage(
+                    avatarAsset,
+                    width: 40.r,
+                    height: 40.r,
+                    fallback: Container(
+                      width: 40.r,
+                      height: 40.r,
+                      color: AppColors.lightGrey,
+                      alignment: Alignment.center,
+                      child: const Icon(Icons.person, color: AppColors.grey),
+                    ),
+                  ),
                 ),
                 SizedBox(width: 10.w),
                 Column(
@@ -74,12 +76,9 @@ class NewsFeedCard extends StatelessWidget {
               ],
             ),
             SizedBox(height: 10.h),
-            // Post text.
             CustomText(text: text),
             SizedBox(height: 10.h),
-            // Enhancement 1: the image area is a widget. It is drawn only
-            // when the post has an image (imageAsset is not null).
-            if (imageAsset != null) PostImage(imageAsset: imageAsset!),
+            if (hasImage) PostImage(imageAsset: imageAsset!),
             SizedBox(height: 10.h),
             // Likes, comments, and shares count.
             Row(
@@ -100,7 +99,6 @@ class NewsFeedCard extends StatelessWidget {
               ],
             ),
             const Divider(),
-            // Enhancement 3: widget-based Like, Comment, and Share buttons.
             Row(
               children: [
                 ActionButton(
@@ -122,7 +120,6 @@ class NewsFeedCard extends StatelessWidget {
               ],
             ),
             SizedBox(height: 8.h),
-            // Write a comment field.
             Container(
               width: double.infinity,
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
@@ -142,8 +139,8 @@ class NewsFeedCard extends StatelessWidget {
   }
 }
 
-/// Enhancement 1: the area for the post image, built with the Image widget.
-/// If the image file is missing, a grey placeholder shows instead of a crash.
+/// The post image area. Works with asset paths and https links.
+/// If the image is missing or fails to load, a grey placeholder shows.
 class PostImage extends StatelessWidget {
   const PostImage({super.key, required this.imageAsset});
 
@@ -153,27 +150,23 @@ class PostImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(8.r),
-      child: Image.asset(
+      child: smartImage(
         imageAsset,
         width: double.infinity,
         height: 200.h,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return Container(
-            width: double.infinity,
-            height: 200.h,
-            color: AppColors.lightGrey,
-            alignment: Alignment.center,
-            child: const CustomText(text: 'Post image', color: AppColors.grey),
-          );
-        },
+        fallback: Container(
+          width: double.infinity,
+          height: 200.h,
+          color: AppColors.lightGrey,
+          alignment: Alignment.center,
+          child: const CustomText(text: 'Post image', color: AppColors.grey),
+        ),
       ),
     );
   }
 }
 
-/// Enhancement 3: a reusable Like / Comment / Share button widget.
-/// Turns Facebook blue when active (for example, a liked post).
+/// A reusable Like / Comment / Share button.
 class ActionButton extends StatelessWidget {
   const ActionButton({
     super.key,
